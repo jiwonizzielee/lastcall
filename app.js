@@ -956,7 +956,9 @@ const actions = {
   },
   dismiss(el) { const rep = S.reports.find((x) => x.id === el.dataset.rep); rep.resolved = 'Dismissed'; save(); renderDemo(); },
   reset() {
-    if (!confirm('Reset all prototype data? Listings, chats and accounts you created will be cleared.')) return;
+    // Two-tap confirm: embedded viewers block window.confirm().
+    if (!ui.resetArmed) { ui.resetArmed = true; renderDemo(); setTimeout(() => { ui.resetArmed = false; renderDemo(); }, 4000); return; }
+    ui.resetArmed = false;
     const keep = { simulate: S.simulate, offers: S.offers }; S = seed(); Object.assign(S, keep);
     Object.assign(ui, { view: 'browse', id: null, sheet: null, q: '', price: 'any', area: 'all', typing: null, signin: { step: 'email', email: '', code: '' }, draft: { photo: null, ph: null, label: null } });
     save(); render(); toast('Demo data reset');
@@ -1175,7 +1177,7 @@ function renderDemo() {
       <div class="who">${people.map((u) => `<button class="${u.id === S.me ? 'on' : ''}" data-act="switchUser" data-id="${u.id}">${avatar(u)}<span class="grow"><b>${esc(u.name)}</b><small>${esc(u.email)}</small></span><span class="tag">${u.bot ? 'DEMO' : 'YOU'}</span></button>`).join('')}</div>
       <label class="switch"><input type="checkbox" data-act="toggleSim" ${S.simulate ? 'checked' : ''}> Demo students respond automatically</label>
       <label class="switch" style="margin-top:0"><input type="checkbox" data-act="toggleOffers" ${S.offers ? 'checked' : ''}> <span>Offers &amp; counteroffers <small class="muted">· stretch, FR-13 to 15</small></span></label>
-      <button class="btn ghost sm block" data-act="reset">Reset demo data</button>
+      <button class="btn ghost sm block ${ui.resetArmed ? 'danger' : ''}" data-act="reset">${ui.resetArmed ? 'Tap again to clear all demo data' : 'Reset demo data'}</button>
     </div>
     <div class="demo-card">
       <h3>Pilot metrics · last 7 days</h3>
