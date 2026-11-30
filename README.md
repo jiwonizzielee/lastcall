@@ -16,7 +16,7 @@ If you want to open it on your phone over Wi-Fi, serve it with `python3 -m http.
 | FR-02 / FR-10 Create listing | **Sell** tab: photo, name, price or Free, best-by date (must be in the future), *unopened & sealed* and *store-bought, not homemade* checks, pickup area. Names or notes that mention homemade, leftover or opened food are rejected. |
 | Persona C: label photo | Optional ingredient/allergen label photo on the Sell form, shown as **Package label** on the listing with a "never allergen-safe" disclaimer |
 | FR-03 Listing details | Tap any card |
-| FR-04 Browse and filter | **Browse** tab: search, price chips, pickup-area filter, sort. Items that pass their best-by date are pulled automatically. |
+| FR-04 Browse and filter | **Browse** tab: search, price chips, pickup-area filter, sort, and a **Diet & allergens** filter (dietary claims like vegan / gluten-free, and hide items listing any of the top 9 allergens). Items that pass their best-by date are pulled automatically. |
 | FR-05 / FR-06 Claim and reserve | Several students can request the same item while it's Pending. The seller accepts one, the item becomes Reserved, and every other request closes. |
 | FR-07 / FR-11 Pickup chat and privacy | Chat opens after the seller accepts. Only the general area is public. |
 | FR-08 Completion | Seller taps **Mark handed off** and buyer taps **Confirm received**. The item becomes Completed only after both. |
@@ -31,4 +31,6 @@ If you want to open it on your phone over Wi-Fi, serve it with `python3 -m http.
 - **Pilot metrics** show the north star (completed exchanges per week) plus supply, demand, viewed → claimed, follow-through, median time to acceptance, seller:buyer balance, repeat participants, offer acceptance and reports. A **What to fix next** readout applies the PRD's decision rule: lots of browsing but few claims means fix pricing and relevance; claims that don't turn into pickups mean simplify coordination.
 - Data is saved in your browser's localStorage. Use **Reset demo data** to start over.
 
-Not built, on purpose (per the PRD): delivery, in-app payments, allergen matching or certification, and the Phase 2 features (dietary filters, "Use Soon" tags, map, food requests, recommendations).
+Not built, on purpose (per the PRD): delivery, in-app payments, allergen certification, and the rest of Phase 2 ("Use Soon" tags, map, food requests, recommendations).
+
+**Diet & allergen filters.** When posting, sellers can tag what the package label says (dietary claims, plus allergens from its "Contains" / "May contain" statement). Tags only count when the listing has a label photo, so buyers can check them against the label. With any diet or allergen filter on, items without a label-backed tag are hidden instead of being guessed at. The app still never calls an item "allergen-safe".

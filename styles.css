@@ -351,3 +351,26 @@ s { color: var(--muted); font-weight: 500; }
 .count-pill { font-size: 11px; background: var(--orange); color: #fff; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
 .rep-details { font-style: italic; color: var(--muted); margin-top: 4px; }
 .resolved { margin-top: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #2f7a3a; }
+
+/* ---------- diet & allergen filters ---------- */
+.diet-btn { width: 100%; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; margin: -6px 0 14px; border-radius: 10px; border: 1.5px dashed var(--tan); background: var(--card); color: var(--navy); font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
+.diet-btn.on { border-style: solid; border-color: var(--navy); }
+.diet-btn svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; }
+.diet-btn .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.diet-btn .dim { color: var(--muted); font-weight: 500; font-size: 12px; }
+.diet-btn .count-pill { margin-left: 0; }
+.chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+.dtags { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+.dtags span { font-size: 10px; font-weight: 700; color: #2f6b3a; background: #e4f2e6; border-radius: 999px; padding: 2px 7px; }
+.pkg { background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; display: grid; gap: 8px; }
+.pkg small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.pkg b { font-size: 14px; color: var(--ink); }
+.pkg em { font-style: normal; font-size: 12px; color: var(--muted); }
+.sub-label { font-size: 13px; font-weight: 700; color: var(--navy); margin: 14px 0 8px; }
+.sub-label span { font-weight: 500; color: var(--muted); }
+.tagpick { display: flex; flex-wrap: wrap; gap: 6px; }
+.tagpick label { cursor: pointer; }
+.tagpick input { position: absolute; opacity: 0; pointer-events: none; }
+.tagpick span { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); font-size: 13px; font-weight: 600; color: var(--navy); }
+.tagpick input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
+.tagpick input:focus-visible + span { outline: 2px solid var(--orange); outline-offset: 2px; }
