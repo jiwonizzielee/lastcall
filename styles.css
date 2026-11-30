@@ -308,3 +308,46 @@ textarea.input { height: 84px; padding: 12px 14px; resize: none; }
 .reports { font-size: 13px; display: grid; gap: 6px; }
 .reports div { background: var(--cream); border-radius: 10px; padding: 8px 10px; }
 .reports small { color: var(--muted); }
+
+/* ---------- v1.0 PRD additions ---------- */
+.mine-tag.req { background: var(--yellow); color: var(--navy); }
+.obo { display: inline-block; margin-left: 10px; vertical-align: middle; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--orange); background: #fff1e6; padding: 4px 8px; border-radius: 999px; }
+s { color: var(--muted); font-weight: 500; }
+
+/* package label (Persona C) */
+.label-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 14px; display: block; }
+.label-mock { background: #fffdf6; border: 2px solid var(--ink); border-radius: 10px; padding: 12px 14px; font-size: 12px; line-height: 1.5; font-weight: 600; letter-spacing: .01em; color: var(--ink); }
+.label-mock small { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+.label-none { display: flex; gap: 10px; align-items: center; background: var(--card); border: 1.5px dashed var(--line); border-radius: 14px; padding: 12px 14px; font-size: 13px; color: var(--muted); }
+.photo-drop.small { height: 96px; }
+.photo-drop.small .cam svg { width: 24px; height: 24px; }
+
+/* community rules */
+.rules { background: #eef2fb; border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; font-size: 13px; color: var(--navy); }
+.rules.flat { background: var(--card); margin: 0; }
+.rules b { display: block; margin-bottom: 4px; }
+.rules ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+
+/* request queue (seller) */
+.reqs { display: grid; gap: 4px; margin-top: 10px; }
+.req { display: flex; gap: 10px; align-items: center; background: var(--cream); border-radius: 10px; padding: 9px 12px; margin-top: 6px; font-size: 13px; }
+.req .avatar { width: 30px; height: 30px; font-size: 12px; }
+.req .grow { flex: 1; min-width: 0; }
+.req b { display: block; }
+.req span { color: var(--muted); }
+.req span b { display: inline; color: var(--navy); }
+.reqs .btn-row { margin-top: 6px; }
+.act .help { margin-top: 8px; }
+
+/* chat problem link */
+.problem { flex: none; align-self: center; margin: 0 16px 4px; font-size: 12px; font-weight: 600; color: var(--danger); text-decoration: underline; }
+
+/* demo panel */
+.muted { color: var(--muted); font-size: 11px; }
+.metric.guard { background: #fdf0e8; }
+.readout { margin-top: 10px; border-radius: 12px; padding: 10px 12px; border: 1.5px dashed var(--orange); font-size: 12px; color: var(--muted); }
+.readout small { display: block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--orange); }
+.readout b { display: block; color: var(--navy); font-size: 14px; margin: 2px 0; }
+.count-pill { font-size: 11px; background: var(--orange); color: #fff; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
+.rep-details { font-style: italic; color: var(--muted); margin-top: 4px; }
+.resolved { margin-top: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #2f7a3a; }
