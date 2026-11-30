@@ -6,7 +6,7 @@
    ========================================================= */
 
 /* ---------- constants ---------- */
-const STORE_KEY = 'lastcall-prototype-v2';
+const STORE_KEY = 'lastcall-prototype-v3';
 const DAY = 86400000;
 const HOUR = 3600000;
 const AREAS = ['North Campus', 'West Campus', 'Central Campus', 'Collegetown', 'Fall Creek', 'Cayuga Heights'];
@@ -14,6 +14,10 @@ const PLACEHOLDERS = [
   ['🍝', '#FFE9A8'], ['🥫', '#F8D3BF'], ['🍚', '#EEF1E6'], ['🥛', '#D6E8F7'], ['🥣', '#F3E3C8'],
   ['🥜', '#F1DDBE'], ['🧃', '#DDEFD9'], ['🍜', '#FCE3CC'], ['🍞', '#F4E6CF'], ['🥤', '#DCEAF5'],
 ];
+// Package details: what's printed on the manufacturer's label. Seller-tagged, only trusted with a label photo.
+const DIETS = [['vegan', 'Vegan'], ['vegetarian', 'Vegetarian'], ['gluten-free', 'Gluten-free'], ['halal', 'Halal'], ['kosher', 'Kosher']];
+const ALLERGENS = [['milk', 'Milk'], ['egg', 'Egg'], ['peanuts', 'Peanuts'], ['tree-nuts', 'Tree nuts'], ['wheat', 'Wheat'], ['soy', 'Soy'], ['fish', 'Fish'], ['shellfish', 'Shellfish'], ['sesame', 'Sesame']];
+const tagName = (list, v) => (list.find(([k]) => k === v) || [, v])[1];
 const PRICE_FILTERS = [['any', 'Any price'], ['free', 'Free'], ['2', 'Under $2'], ['5', 'Under $5']];
 const LISTING_REASONS = ['Opened or past its best-by date', 'Homemade or prepared food', 'Not as described', 'Unsafe or inappropriate', 'Something else'];
 const PICKUP_REASONS = ['Packaging was damaged or opened', 'No-show at pickup', 'I didn\'t receive the item', 'We disagree about the handoff', 'Something else'];
@@ -109,28 +113,45 @@ function seed() {
   let n = 0;
   const L = (sellerId, name, price, days, area, ph, notes, hoursAgo, extra = {}) => ({
     id: 'l' + ++n, sellerId, name, price, bestBy: addDays(days), condition: 'Unopened, packaged', area,
-    photo: null, label: null, labelMock: null, emoji: PLACEHOLDERS[ph][0], bg: PLACEHOLDERS[ph][1], notes,
+    photo: null, label: null, labelMock: null, pkg: null, emoji: PLACEHOLDERS[ph][0], bg: PLACEHOLDERS[ph][1], notes,
     status: 'available', requests: [], buyerId: null, agreedPrice: null, sellerDone: false, buyerDone: false,
     createdAt: now - hoursAgo * HOUR, ...extra,
   });
   const R = (buyerId, offer, hoursAgo, state = 'open') => ({ id: uid('r'), buyerId, offer, counter: null, state, t: now - hoursAgo * HOUR });
   const listings = [
-    L('u-maya', 'Penne pasta, 1 lb box', 0, 210, 'Collegetown', 0, 'Bought a 2-pack and only need one. Box is still sealed.', 1),
-    L('u-jordan', 'Oat milk, 64 oz carton', 2.5, 9, 'North Campus', 3, 'Shelf-stable carton, never opened.', 3),
+    L('u-maya', 'Penne pasta, 1 lb box', 0, 210, 'Collegetown', 0, 'Bought a 2-pack and only need one. Box is still sealed.', 1, {
+      labelMock: 'INGREDIENTS: Semolina (wheat), durum wheat flour.\nCONTAINS: WHEAT.\nVEGAN.',
+      pkg: { diet: ['vegan', 'vegetarian'], allergens: ['wheat'] },
+    }),
+    L('u-jordan', 'Oat milk, 64 oz carton', 2.5, 9, 'North Campus', 3, 'Shelf-stable carton, never opened.', 3, {
+      labelMock: 'INGREDIENTS: Oat base (water, oats), rapeseed oil, calcium carbonate, salt, vitamins A, D2, B12.\nCERTIFIED GLUTEN-FREE · VEGAN.',
+      pkg: { diet: ['vegan', 'vegetarian', 'gluten-free'], allergens: [] },
+    }),
     L('u-sam', 'Black beans, 2 cans', 1.5, 420, 'West Campus', 1, '', 6),
-    L('u-priya', 'Jasmine rice, 2 lb bag', 3, 240, 'Central Campus', 2, 'Bought the big bag so this one is extra.', 9),
+    L('u-priya', 'Jasmine rice, 2 lb bag', 3, 240, 'Central Campus', 2, 'Bought the big bag so this one is extra.', 9, {
+      labelMock: 'INGREDIENTS: Thai jasmine rice.\nGLUTEN FREE. Packed in a facility free of the top 9 allergens.',
+      pkg: { diet: ['vegan', 'vegetarian', 'gluten-free'], allergens: [] },
+    }),
     // Two students asked at once: the seller picks one (PRD edge case).
     L('u-maya', 'Honey almond granola', 2, 45, 'Collegetown', 4, '', 20, {
       status: 'pending', requests: [R('u-jordan', null, 2), R('u-priya', 1.25, 1)],
       labelMock: 'INGREDIENTS: Whole grain oats, sugar, almonds, honey, canola oil, rice flour, salt.\nCONTAINS: ALMONDS.\nMAY CONTAIN: WHEAT, SOY.',
+      pkg: { diet: ['vegetarian'], allergens: ['tree-nuts', 'wheat', 'soy'] },
     }),
     L('u-jordan', 'Flour tortillas (10 ct)', 1, 6, 'North Campus', 8, 'Best by next week, so use soon!', 26),
     L('u-sam', 'Creamy peanut butter, 16 oz', 2, 150, 'West Campus', 5, 'Safety seal intact.', 30, {
       labelMock: 'INGREDIENTS: Roasted peanuts, sugar, hydrogenated vegetable oil, salt.\nCONTAINS: PEANUTS.\nMade in a facility that also processes tree nuts.',
+      pkg: { diet: ['vegan', 'vegetarian'], allergens: ['peanuts', 'tree-nuts'] },
     }),
-    L('u-priya', 'Sparkling water, 8-pack', 0, 90, 'Central Campus', 9, 'Lime flavor, not my thing.', 34),
+    L('u-priya', 'Sparkling water, 8-pack', 0, 90, 'Central Campus', 9, 'Lime flavor, not my thing.', 34, {
+      labelMock: 'INGREDIENTS: Carbonated water, natural lime flavor.\nVEGAN · GLUTEN FREE · Ⓚ KOSHER.',
+      pkg: { diet: ['vegan', 'vegetarian', 'gluten-free', 'kosher'], allergens: [] },
+    }),
     L('u-sam', 'Apple juice boxes (6)', 1.5, 30, 'Collegetown', 6, '', 48),
-    L('u-jordan', 'Instant ramen, 5-pack', 0, 180, 'Fall Creek', 7, 'Spicy chicken flavor.', 52),
+    L('u-jordan', 'Instant ramen, 5-pack', 0, 180, 'Fall Creek', 7, 'Spicy chicken flavor.', 52, {
+      labelMock: 'INGREDIENTS: Wheat flour, palm oil, salt, soy sauce powder, chicken powder, chili, garlic.\nCONTAINS: WHEAT, SOY.\nMAY CONTAIN: MILK, EGG, SESAME.',
+      pkg: { diet: [], allergens: ['wheat', 'soy', 'milk', 'egg', 'sesame'] },
+    }),
     L('u-priya', 'Whole wheat bread, sealed', 1, 4, 'Cayuga Heights', 8, 'Bought two loaves by accident.', 60),
     L('u-maya', 'Canned chickpeas', 1, 300, 'Collegetown', 1, '', 100, { status: 'completed', buyerId: 'u-sam', requests: [R('u-sam', null, 96, 'accepted')], sellerDone: true, buyerDone: true, acceptedAt: now - 90 * HOUR, completedAt: now - 70 * HOUR }),
     L('u-sam', 'Pasta sauce jar', 3, 120, 'West Campus', 1, '', 130, { status: 'completed', buyerId: 'u-priya', agreedPrice: 2, requests: [R('u-priya', 2, 125, 'accepted')], sellerDone: true, buyerDone: true, acceptedAt: now - 120 * HOUR, completedAt: now - 110 * HOUR }),
@@ -157,7 +178,7 @@ function save() {
 
 const ui = {
   view: 'browse', id: null, back: 'browse', tab: 'buying',
-  q: '', price: 'any', area: 'all', sort: 'new',
+  q: '', price: 'any', area: 'all', sort: 'new', diet: [], avoid: [],
   signin: { step: 'email', email: '', code: '' },
   draft: { photo: null, ph: null, label: null },
   sheet: null, typing: null, toast: null,
@@ -344,24 +365,42 @@ function viewBrowse() {
           ${[['new', 'Newest'], ['date', 'Best-by soonest'], ['price', 'Lowest price']].map(([v, l]) => `<option value="${v}" ${ui.sort === v ? 'selected' : ''}>${l}</option>`).join('')}
         </select>
       </div>
+      <div id="dietBar">${dietBar()}</div>
       <div id="results">${results()}</div>
     </div>`;
 }
-function results() {
+// Package-details filters. Only label-backed details count; an item with no label photo never passes a diet/allergen filter.
+const hasPkg = (l) => !!(l.pkg && (l.label || l.labelMock));
+const dietCount = () => ui.diet.length + ui.avoid.length;
+function passesDiet(l) {
+  if (!dietCount()) return true;
+  if (!hasPkg(l)) return false;
+  return ui.diet.every((d) => l.pkg.diet.includes(d)) && !ui.avoid.some((a) => l.pkg.allergens.includes(a));
+}
+function dietBar() {
+  const on = [...ui.diet.map((d) => tagName(DIETS, d)), ...ui.avoid.map((a) => 'No ' + tagName(ALLERGENS, a).toLowerCase())];
+  return `<button class="diet-btn ${on.length ? 'on' : ''}" data-act="dietOpen">${I.label}<span class="grow">${on.length ? esc(on.join(' · ')) : 'Diet & allergens'}</span>${on.length ? `<span class="count-pill">${on.length}</span>` : '<span class="dim">From package labels</span>'}</button>`;
+}
+function filtered() {
   const q = ui.q.trim().toLowerCase();
   let items = S.listings.filter((l) => ['available', 'pending'].includes(l.status) && daysUntil(l.bestBy) >= 0);
   if (q) items = items.filter((l) => (l.name + ' ' + l.notes).toLowerCase().includes(q));
   if (ui.price === 'free') items = items.filter((l) => l.price === 0);
   else if (ui.price !== 'any') items = items.filter((l) => l.price <= Number(ui.price));
   if (ui.area !== 'all') items = items.filter((l) => l.area === ui.area);
+  items = items.filter(passesDiet);
+  return items;
+}
+function results() {
+  const items = filtered();
   const sorters = { new: (a, b) => b.createdAt - a.createdAt, date: (a, b) => a.bestBy.localeCompare(b.bestBy), price: (a, b) => a.price - b.price };
   items.sort(sorters[ui.sort]);
   if (!items.length) {
     return `<div class="empty"><div class="big">🧺</div><h3>Nothing here right now</h3>
-      <p>Try a different area or price, or post something you won't use.</p>
+      <p>${dietCount() ? 'Only items with a label photo match diet & allergen filters. Try removing one.' : 'Try a different area or price, or post something you won\'t use.'}</p>
       <button class="btn ghost sm" data-act="clearFilters">Clear filters</button></div>`;
   }
-  return `<div class="count">${plural(items.length, 'item')} you can claim</div>
+  return `<div class="count">${plural(items.length, 'item')} you can claim${dietCount() ? ' · matched on package labels' : ''}</div>
     <div class="grid">${items.map(card).join('')}</div>`;
 }
 function card(l) {
@@ -379,6 +418,7 @@ function card(l) {
       <div class="card-name">${esc(l.name)}</div>
       <div class="meta">${I.pin}${esc(l.area)}</div>
       <div class="meta ${n <= 7 ? 'soon' : ''}">${I.cal}Best by ${fmtDate(l.bestBy)}</div>
+      ${hasPkg(l) && l.pkg.diet.length ? `<div class="dtags">${l.pkg.diet.filter((d) => d !== 'vegetarian' || !l.pkg.diet.includes('vegan')).slice(0, 2).map((d) => `<span>${tagName(DIETS, d)}</span>`).join('')}</div>` : ''}
     </div></button>`;
 }
 
@@ -388,7 +428,15 @@ function labelBlock(l) {
   if (l.label) inner = `<img class="label-img" src="${l.label}" alt="Seller's photo of the package's ingredient label">`;
   else if (l.labelMock) inner = `<div class="label-mock"><small>Seller's photo of package label</small>${esc(l.labelMock).replace(/\n/g, '<br>')}</div>`;
   else inner = `<div class="label-none">${I.label}<span>No label photo was added. If ingredients matter to you, check the package before you take it.</span></div>`;
-  return `<div class="section-title">Package label</div>${inner}
+  let details = '';
+  if (hasPkg(l)) {
+    const row = (k, v) => `<div><small>${k}</small><b>${v}</b></div>`;
+    details = `<div class="pkg">
+      ${row('Label says', l.pkg.diet.length ? l.pkg.diet.map((d) => tagName(DIETS, d)).join(' · ') : 'No dietary claims')}
+      ${row('Allergens listed', l.pkg.allergens.length ? l.pkg.allergens.map((a) => tagName(ALLERGENS, a)).join(' · ') : 'None listed')}
+      <em>Tagged by the seller from the label photo below. Compare them yourself.</em></div>`;
+  }
+  return `<div class="section-title">Package label</div>${details}${inner}
     <p class="fine" style="margin-top:8px">Last Call doesn't check ingredients or allergens and never marks an item “allergen-safe.” Read the manufacturer's label yourself.</p>`;
 }
 function viewDetail() {
@@ -495,7 +543,13 @@ function viewSell() {
         <div class="err" data-err="storebought"></div></div>
       <div class="field"><span class="label">Ingredient / allergen label <span style="font-weight:500;color:var(--muted)">(optional, recommended)</span></span>
         <label class="photo-drop small ${d.label ? 'has' : ''}" id="labelDrop">${labelInner(d)}<input type="file" id="labelPhoto" accept="image/*" capture="environment"></label>
-        <div class="help">A clear photo of the manufacturer's label lets buyers check ingredients themselves.</div></div>
+        <div class="help">A clear photo of the manufacturer's label lets buyers check ingredients themselves.</div>
+        <div class="sub-label">What the label says <span>(tick only what's printed on it)</span></div>
+        <div class="tagpick">${DIETS.map(([v, t]) => `<label><input type="checkbox" name="diet" value="${v}"><span>${t}</span></label>`).join('')}</div>
+        <div class="sub-label">Allergens in “Contains” or “May contain”</div>
+        <div class="tagpick">${ALLERGENS.map(([v, t]) => `<label><input type="checkbox" name="allergen" value="${v}"><span>${t}</span></label>`).join('')}</div>
+        <div class="help">These show up in buyers' diet &amp; allergen filters, but only with a label photo so buyers can check.</div>
+        <div class="err" data-err="label"></div></div>
       <div class="field"><label for="areaIn">General pickup area</label>
         <select class="input" id="areaIn" name="area">${AREAS.map((a) => `<option ${a === u.area ? 'selected' : ''}>${a}</option>`).join('')}</select>
         <div class="help">Only the area is public. You'll share the exact spot in chat.</div></div>
@@ -678,7 +732,6 @@ function viewProfile() {
         <li>Report bad listings or failed pickups. The team reviews every report</li></ul></div>
       <div class="section-title">Coming in phase 2</div>
       <div class="soon-list">
-        <div><i></i>Dietary / allergen filters from verified package details</div>
         <div><i></i>“Use Soon” tags for items near best-by</div>
         <div><i></i>Interactive nearby map</div>
         <div><i></i>Buyer food requests</div>
@@ -691,6 +744,7 @@ function viewProfile() {
 /* ---------- sheets ---------- */
 function viewSheet() {
   const sh = ui.sheet; if (!sh) return '';
+  if (sh.type === 'diet') return sheetWrap(dietSheet());
   const l = getL(sh.id); if (!l) return '';
   const s = user(l.sellerId);
   let body = '';
@@ -742,7 +796,20 @@ function viewSheet() {
         <button class="btn quiet block" type="button" data-act="closeSheet">Cancel</button>
       </form>`;
   }
-  return `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${body}</div></div>`;
+  return sheetWrap(body);
+}
+const sheetWrap = (body) => `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${body}</div></div>`;
+function dietSheet() {
+  const chip = (act, v, t, on) => `<button class="chip ${on ? 'on' : ''}" data-act="${act}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
+  const n = filtered().length;
+  return `<h3>Diet &amp; allergens</h3>
+    <p>Filters use what sellers tagged from the package label, and only items with a label photo are shown. It's not a safety guarantee. Always read the label before you eat it.</p>
+    <div class="section-title" style="margin-top:0">Label says</div>
+    <div class="chip-wrap">${DIETS.map(([v, t]) => chip('dietTog', v, t, ui.diet.includes(v))).join('')}</div>
+    <div class="section-title">Hide items that list</div>
+    <div class="chip-wrap">${ALLERGENS.map(([v, t]) => chip('avoidTog', v, t, ui.avoid.includes(v))).join('')}</div>
+    <button class="btn orange block" style="margin-top:18px" data-act="closeSheet">Show ${plural(n, 'item')}</button>
+    ${dietCount() ? '<button class="btn quiet block" data-act="dietClear">Clear diet filters</button>' : ''}`;
 }
 
 /* =========================================================
@@ -870,6 +937,7 @@ function botsRequestMyListing(id) {
 /* =========================================================
    ACTIONS
    ========================================================= */
+const toggleIn = (arr, v) => { const i = arr.indexOf(v); if (i < 0) arr.push(v); else arr.splice(i, 1); };
 const ctx = (el) => { const l = getL(el.dataset.id); return { l, r: l && el.dataset.req ? getR(l, el.dataset.req) : null }; };
 
 const actions = {
@@ -879,7 +947,11 @@ const actions = {
   chat(el) { go('chat', el.dataset.id); },
   tab(el) { ui.tab = el.dataset.v; render(); },
   price(el) { ui.price = el.dataset.v; document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c.dataset.v === ui.price)); $('#results').innerHTML = results(); },
-  clearFilters() { ui.q = ''; ui.price = 'any'; ui.area = 'all'; render(); },
+  clearFilters() { ui.q = ''; ui.price = 'any'; ui.area = 'all'; ui.diet = []; ui.avoid = []; render(); },
+  dietOpen() { ui.sheet = { type: 'diet' }; render(); },
+  dietTog(el) { toggleIn(ui.diet, el.dataset.v); render(); },
+  avoidTog(el) { toggleIn(ui.avoid, el.dataset.v); render(); },
+  dietClear() { ui.diet = []; ui.avoid = []; render(); },
   closeSheet() { ui.sheet = null; render(); },
   scrim(el, e) { if (e.target === el) { ui.sheet = null; render(); } },
   signinBack() { ui.signin.step = 'email'; render(); },
@@ -960,7 +1032,7 @@ const actions = {
     if (!ui.resetArmed) { ui.resetArmed = true; renderDemo(); setTimeout(() => { ui.resetArmed = false; renderDemo(); }, 4000); return; }
     ui.resetArmed = false;
     const keep = { simulate: S.simulate, offers: S.offers }; S = seed(); Object.assign(S, keep);
-    Object.assign(ui, { view: 'browse', id: null, sheet: null, q: '', price: 'any', area: 'all', typing: null, signin: { step: 'email', email: '', code: '' }, draft: { photo: null, ph: null, label: null } });
+    Object.assign(ui, { view: 'browse', id: null, sheet: null, q: '', price: 'any', area: 'all', diet: [], avoid: [], typing: null, signin: { step: 'email', email: '', code: '' }, draft: { photo: null, ph: null, label: null } });
     save(); render(); toast('Demo data reset');
   },
 };
@@ -1048,6 +1120,9 @@ const forms = {
     else if (daysUntil(bestBy) <= 0) errs.bestBy = 'Best-by date must be in the future.';
     if (!f.unopened.checked) errs.unopened = 'Only unopened, sealed groceries can be listed right now.';
     else if (OPENED_RE.test(text)) errs.unopened = 'Your description sounds like the item has been opened. Opened items can\'t be listed.';
+    const checked = (n) => [...f.querySelectorAll(`input[name="${n}"]:checked`)].map((i) => i.value);
+    const diet = checked('diet'); const allergens = checked('allergen');
+    if ((diet.length || allergens.length) && !d.label) errs.label = 'Add a label photo so buyers can check the details you tagged.';
     if (!f.storebought.checked) errs.storebought = 'Confirm the item is store-bought. Homemade food and leftovers aren\'t allowed.';
     f.querySelectorAll('[data-err]').forEach((e) => { e.textContent = errs[e.dataset.err] || ''; });
     ['item', 'price', 'bestBy'].forEach((k) => f[k].classList.toggle('bad', !!errs[k]));
@@ -1055,7 +1130,7 @@ const forms = {
     const ph = d.ph ?? 0;
     const l = {
       id: uid('l'), sellerId: S.me, name: item, price: Math.round(price * 100) / 100, bestBy, condition: 'Unopened, packaged',
-      area: f.area.value, photo: d.photo, label: d.label, labelMock: null, emoji: PLACEHOLDERS[ph][0], bg: d.photo ? '#eee' : PLACEHOLDERS[ph][1],
+      area: f.area.value, photo: d.photo, label: d.label, labelMock: null, pkg: d.label ? { diet, allergens } : null, emoji: PLACEHOLDERS[ph][0], bg: d.photo ? '#eee' : PLACEHOLDERS[ph][1],
       notes, status: 'available', requests: [], buyerId: null, agreedPrice: null, sellerDone: false, buyerDone: false, createdAt: Date.now(),
     };
     S.listings.push(l); log('listed', S.me);
